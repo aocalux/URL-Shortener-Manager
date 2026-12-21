@@ -26,6 +26,7 @@ def run_server_noblock(folder_path, secret):
     server = webserver.make_server(WEB_SERVER_PORT, folder_path, secret)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     print(f"Link manager at http://127.0.0.1:{server.server_port}/")
+    print(f"LAN access: http://<private IPv4 address>:{server.server_port}/ (unencrypted HTTP)")
     return server
 
 

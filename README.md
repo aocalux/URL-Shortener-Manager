@@ -59,7 +59,16 @@ Only one browser session can be active at a time. Signing in again, selecting
 **Sign out**, or restarting the manager invalidates the previous session.
 The terminal menu remains available after you sign out.
 
-The admin server listens on `127.0.0.1` over HTTP. Keep it local. If port
+### Access from another device
+
+On a trusted network, replace `127.0.0.1` with the computer's private IPv4
+address, for example `http://192.168.1.42:9999/`. Use the numeric address
+and allow incoming connections through the computer's firewall if needed.
+The server listens on all IPv4 interfaces and accepts connections only when
+both addresses are loopback or private (10/8, 172.16/12, 192.168/16).
+
+**HTTP does not encrypt the login secret or session cookie.** Use a dedicated
+secret and avoid public networks and port forwarding. If port
 `9999` is busy, change `WEB_SERVER_PORT` in [MAGIC_NUMBERS.py](MAGIC_NUMBERS.py)
 and open the address printed at startup.
 

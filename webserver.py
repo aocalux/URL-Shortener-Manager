@@ -5,6 +5,7 @@ from threading import Lock
 from time import monotonic
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
 from string import Template
 from urllib.parse import parse_qs
@@ -84,6 +85,18 @@ def login_page(message):
     <div role="alert">{escape(message)}</div><button>Sign in</button></form></html>""".encode()
 
 
+LAN_NETWORKS = tuple(IPv4Network(cidr) for cidr in (
+    "127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"
+))
+
+
+class LANServer(ThreadingHTTPServer):
+    def verify_request(self, request, client_address):
+        addresses = (client_address[0], request.getsockname()[0])
+        return all(any(IPv4Address(ip) in network for network in LAN_NETWORKS)
+                   for ip in addresses)
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         # Keep HTTP access and error logs out of the interactive CLI.
@@ -92,9 +105,12 @@ class Handler(BaseHTTPRequestHandler):
     def parse_request(self):
         if not super().parse_request():
             return False
-        if self.headers.get("Host") not in {
-            f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"
-        }:
+        address, port = self.connection.getsockname()
+        allowed_hosts = {f"{address}:{port}"}
+        if IPv4Address(address).is_loopback:
+            allowed_hosts.add(f"localhost:{port}")
+        hosts = self.headers.get_all("Host", [])
+        if len(hosts) != 1 or hosts[0] not in allowed_hosts:
             self.send_error(403)
             return False
         return True
@@ -210,7 +226,7 @@ def make_server(port, folder_path, secret):
     folder = Path(folder_path).expanduser().resolve()
     if not folder.is_dir():
         raise NotADirectoryError(folder)
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = LANServer(("0.0.0.0", port), Handler)
     server.salt = salt
     server.digest = digest
     server.auth_lock = Lock()
