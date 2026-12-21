@@ -11,7 +11,7 @@ from urllib.parse import parse_qs
 
 import link
 import readFolder
-from MAGIC_NUMBERS import INVALID_LINK, LINK_NOT_FOUND, RANDOM_LINK, SHORTCODE_IN_USE
+from MAGIC_NUMBERS import INVALID_LINK, LINK_NOT_FOUND, RANDOM_LINK, ROOT_DOMAIN, SHORTCODE_IN_USE
 
 ERRORS = {
     INVALID_LINK: (400, "Invalid shortcode, destination or link folder"),
@@ -49,8 +49,10 @@ def management_page(folder, token, nonce=None):
         delete = form("delete", f"""
             <label>Type “{name}” to confirm deletion<input required name="confirm" autocomplete="off"></label>
             """, "Delete link", code)
+        short_url = escape(f"{ROOT_DOMAIN}/{code}")
         items.append(f"""<details>
-            <summary><span class="info"><strong>/{name}</strong>
+            <summary><span class="info">
+            <a class="short-link" href="https://{short_url}" target="_blank" rel="noreferrer">{short_url}</a>
             <a href="{url}" target="_blank" rel="noreferrer">{url}</a></span>
             <span class="action">Edit</span><span class="action close">Close</span></summary>
             <div class="editor">{edit}{rename}{delete}</div>

@@ -132,11 +132,10 @@
       flex: 1;
       min-width: 0;
       display: grid;
-      grid-template-columns: 24% 1fr;
+      grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
       gap: 10px;
       align-items: center;
     }
-    strong,
     a {
       overflow: hidden;
       white-space: nowrap;
@@ -146,10 +145,13 @@
       color: #694256;
       text-underline-offset: 3px;
     }
-    strong {
+    .short-link {
+      color: #ac0057;
+      white-space: normal;
+      overflow-wrap: anywhere;
       font: 700 14px monospace;
     }
-    details[open] :is(strong, a) {
+    details[open] a {
       white-space: normal;
       overflow-wrap: anywhere;
     }

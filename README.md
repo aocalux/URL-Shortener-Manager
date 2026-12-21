@@ -19,7 +19,7 @@ only the Python standard library.
    `getFolderPath()` with your folder path. To choose a folder at each launch,
    remove that first `return` so the existing input prompt runs.
 3. In [MAGIC_NUMBERS.py](MAGIC_NUMBERS.py), set `ROOT_DOMAIN` to your public
-   hostname, such as `go.example.com`. This controls the URLs printed by the CLI.
+   hostname, such as `go.example.com`. This controls the short URLs shown in both interfaces.
 4. From the project directory, run `python3 main.py`.
 5. Set and confirm a login secret in the terminal. Both entries are hidden.
 6. Open [the local manager](http://127.0.0.1:9999/) and sign in with that secret.
