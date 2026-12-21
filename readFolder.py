@@ -1,28 +1,18 @@
-import os as os
-import LINK_BLACKLIST as linkBlacklist
+from pathlib import Path
 
-from MAGIC_NUMBERS import *
-
-DIR_BALCKLIST = linkBlacklist.getBlacklist()
+import link
+from MAGIC_NUMBERS import INVALID_LINK
 
 
 def getLinks(folderPath):
-    print(folderPath)
-    dirlist = os.listdir(folderPath)
-    links = [dir for dir in dirlist if os.path.isdir(folderPath + "/" + dir)]
-    links = [dir.lower() for dir in links if dir.upper() not in DIR_BALCKLIST]
-    return links
+    with link.lock:
+        return sorted(d.name for d in Path(folderPath).iterdir() if link.is_link(d))
 
 
-def getDestination(link, folderPath):
-    if link.upper() in DIR_BALCKLIST:
-        return INVALID_LINK
-
-    destination = ""
-
-    with open(folderPath + "/" + link + "/index.html", "r") as file:
-        for line in file:
-            destination = line.replace("\n", "")
-            break
-
-    return destination
+def getDestination(code, folderPath):
+    with link.lock:
+        directory = Path(folderPath) / code
+        if link.checkBlacklist(code) == INVALID_LINK or not link.is_link(directory):
+            return INVALID_LINK
+        with (directory / "index.html").open(encoding="utf-8") as file:
+            return file.readline().strip()

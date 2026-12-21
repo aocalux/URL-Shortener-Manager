@@ -20,5 +20,4 @@ def get():
         allowed += " "
     if ALLOW_UMLAUTS:
         allowed += "ÄÖÜ"
-    print(allowed)
     return allowed

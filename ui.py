@@ -6,6 +6,7 @@ def startup():
 
 
 def getFolderPath():
+    return "/Users/pri/Documents/GitHub/go.juliapri.pink"
     return input("URL-Shortener root: ")
 
 

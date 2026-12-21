@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manage short links</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: 18px 12px;
+      max-width: 960px;
+      background: #fff3f8;
+      color: #42152c;
+      font: 14px/1.4 system-ui;
+    }
+    form,
+    .toolbar,
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toolbar,
+    summary {
+      justify-content: space-between;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 24px;
+      letter-spacing: -0.04em;
+      color: #ac0057;
+    }
+    h2 {
+      font-size: 16px;
+    }
+    form {
+      align-items: end;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    label {
+      flex: 1 1 150px;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .wide {
+      flex-grow: 3;
+    }
+    input,
+    button {
+      font: 400 14px system-ui;
+      border: 1px solid #d59ab9;
+      border-radius: 7px;
+      padding: 7px 10px;
+    }
+    input {
+      width: 100%;
+      margin-top: 3px;
+      color: inherit;
+    }
+    button {
+      background: #c60063;
+      border-color: transparent;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #99004c;
+    }
+    :focus-visible {
+      outline: 2px solid #ea177e;
+      outline-offset: 2px;
+    }
+    .toolbar {
+      margin: 14px 0 7px;
+      flex-wrap: wrap;
+    }
+    #search {
+      max-width: 100%;
+      width: 22rem;
+      margin: 0;
+    }
+    #count {
+      background: #ffd4e9;
+      color: #93004a;
+      border-radius: 20px;
+      padding: 2px 8px;
+      font-size: 13px;
+    }
+    main:not(:has(details:not([hidden]))) {
+      background: transparent;
+    }
+    main {
+      border-radius: 9px;
+      background: white;
+    }
+    details {
+      border: 1px solid #f3cada;
+    }
+    details:not([hidden]) ~ details {
+      margin-top: -1px;
+    }
+    details:first-child {
+      border-radius: 9px 9px 0 0;
+    }
+    details:last-child {
+      border-bottom-left-radius: 9px;
+      border-bottom-right-radius: 9px;
+    }
+    summary {
+      cursor: pointer;
+      padding: 9px 12px;
+      list-style: none;
+      border-radius: inherit;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary:hover,
+    details[open] {
+      background: #ffe3f1;
+    }
+    .info {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 24% 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    strong,
+    a {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    a {
+      color: #694256;
+      text-underline-offset: 3px;
+    }
+    strong {
+      font: 700 14px monospace;
+    }
+    details[open] :is(strong, a) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .action {
+      color: #b00058;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    details[open] .action:not(.close),
+    .close {
+      display: none;
+    }
+    details[open] .close {
+      display: inline;
+    }
+    .editor {
+      border-top: 1px solid #f3cada;
+      padding: 0 12px 12px;
+    }
+    .danger {
+      margin-top: 12px;
+      border-top: 1px solid #efb7c8;
+      padding-top: 8px;
+      color: #a1233c;
+    }
+    .danger button {
+      background: #a1233c;
+    }
+    p {
+      text-align: center;
+      padding: 20px;
+      color: #694256;
+    }
+    @media (max-width: 600px) {
+      input {
+        font-size: 16px;
+      }
+      .wide,
+      #search {
+        flex-basis: 100%;
+      }
+      .info {
+        grid-template-columns: 100%;
+        gap: 2px;
+      }
+      summary {
+        padding: 7px 9px;
+      }
+    }
+    footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: #694256;
+    }
+  </style>
+  <form method="post" action="/logout" style="justify-content:space-between;align-items:center">
+    <h1>Short links</h1>
+    <input type="hidden" name="token" value="$token" />
+    <button>Sign out</button>
+  </form>
+  $create
+  <div class="toolbar">
+    <h2>My links <span id="count" aria-live="polite">$count</span></h2>
+    <input
+      hidden
+      id="search"
+      type="search"
+      aria-label="Search links"
+      placeholder="Search by shortcode or destination"
+    />
+  </div>
+  <main>$rows</main>
+  <p id="empty" hidden></p>
+  <footer>GNU General Public License, Copyright © 2026 Julia Prickartz</footer>
+  <script nonce="$nonce">
+    const search = document.querySelector("#search");
+    const rows = Array.from(document.querySelectorAll("main details"));
+    const count = document.querySelector("#count");
+    const empty = document.querySelector("#empty");
+    function filterLinks() {
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+      for (const row of rows) {
+        row.hidden = !row
+          .querySelector(".info")
+          .textContent.toLowerCase()
+          .includes(query);
+        if (!row.hidden) visible++;
+      }
+      count.textContent = query ? visible + " of " + rows.length : rows.length;
+      empty.hidden = visible > 0;
+      empty.textContent = rows.length
+        ? "No matches. Try another shortcode or domain."
+        : "No links yet. Enter your first destination URL above.";
+    }
+    search.hidden = !rows.length;
+    search.addEventListener("input", filterLinks);
+    filterLinks();
+  </script>
+</html>
