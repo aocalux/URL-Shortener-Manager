@@ -90,4 +90,4 @@ Back up custom HTML before editing a link through the manager.
 
 ## License
 
-[GNU General Public License](LICENSE), Copyright © 2026 Julia Prickartz
+[GNU General Public License](LICENSE), Copyright © 2026-2027 Julia Prickartz
